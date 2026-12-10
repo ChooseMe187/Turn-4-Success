@@ -15,18 +15,25 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
   document.addEventListener('click',e=>{if(!e.target.closest('.nav-wrap'))closeMenu();});
   document.getElementById('year').textContent = String(new Date().getFullYear());
+  const form = document.getElementById('quote-form');
+  fetch('/api/quote', { cache: 'no-store', headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : null)
+    .then(state => {
+      if (state?.available !== true) return;
+      document.getElementById('quote-unavailable').hidden = true;
+      form.hidden = false;
+    }).catch(() => {});
   document.querySelectorAll('[data-service]').forEach(button=>{
     button.addEventListener('click',()=>{
       document.getElementById('service').value=button.dataset.service;
       document.getElementById('contact').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-      setTimeout(()=>document.getElementById('fullName').focus({preventScroll:true}),500);
+      if (!form.hidden) setTimeout(()=>document.getElementById('fullName').focus({preventScroll:true}),500);
     });
   });
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries, obs)=>{
     entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('revealed');obs.unobserve(entry.target);}});
   },{threshold:.08,rootMargin:'0px 0px -35px 0px'}) : null;
   document.querySelectorAll('[data-reveal]').forEach(el=>observer?observer.observe(el):el.classList.add('revealed'));
-  const form = document.getElementById('quote-form');
   const submit = form.querySelector('button[type="submit"]');
   const status = document.getElementById('quote-status');
   let submissionId;
@@ -35,7 +42,7 @@
   form.addEventListener('change', resetSubmissionId);
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (submit.disabled || !form.reportValidity()) return;
+    if (form.hidden || submit.disabled || !form.reportValidity()) return;
     submissionId ??= crypto.randomUUID();
     submit.disabled = true;
     status.textContent = 'Sending your request…';
@@ -53,7 +60,7 @@
         resetSubmissionId();
       }
     } catch {
-      status.textContent = 'We could not send your request. Please retry or email us directly.';
+      status.textContent = 'We could not send your request. Please retry later.';
     } finally {
       submit.disabled = false;
     }

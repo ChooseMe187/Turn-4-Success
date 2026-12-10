@@ -28,10 +28,20 @@ function encodePhoto(bytes) {
   return btoa(parts.join(''));
 }
 
+function canDeliver(request, env) {
+  const address = new URL(request.url);
+  return address.origin === 'https://www.turning4successpropertymanagement.com' &&
+    env.QUOTE_DELIVERY_CONFIRMED === 'true' &&
+    Boolean(env.RESEND_API_KEY && env.QUOTE_FROM && env.QUOTE_TO);
+}
+export function onRequestGet({ request, env }) {
+  return Response.json({ available: canDeliver(request, env) }, { headers: { 'Cache-Control': 'no-store' } });
+}
 export async function onRequestPost({ request, env }) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) {
     return reply(403, 'Please submit from the Turning 4 Success website.');
   }
+  if (!canDeliver(request, env)) return reply(503, 'Online quote requests are temporarily unavailable.');
   if (!request.headers.get('Content-Type')?.startsWith('multipart/form-data;')) {
     return reply(415, 'Please use the quote request form.');
   }
@@ -61,9 +71,6 @@ export async function onRequestPost({ request, env }) {
     return reply(400, 'The request could not be read.');
   }
 
-  if (!env.RESEND_API_KEY || !env.QUOTE_FROM || !env.QUOTE_TO) {
-    return reply(503, 'Online requests are temporarily unavailable. Please email us directly.');
-  }
   if (data.get('website')) return reply(400, 'Please submit a valid quote request.');
   const lines = [];
   for (const [key, label, max, optional] of fields) {
@@ -113,5 +120,5 @@ export async function onRequestPost({ request, env }) {
   } catch {
     // The form preserves the request for a retry when delivery is unavailable.
   }
-  return reply(502, 'We could not send your request. Please retry or email us directly.');
+  return reply(502, 'We could not send your request. Please retry later.');
 }

@@ -10,9 +10,13 @@ for(const id of ['services','make-ready','managers','contact','faq','quote-form'
 for(const link of ['styles.css','script.js']) assert.ok(html.includes(link),`Missing ${link} reference`);
 for(const name of ['Property Management','Drywall','Pool Cleaning','Painting','Vacant Unit']) assert.ok(html.toLowerCase().includes(name.toLowerCase()),`Missing service ${name}`);
 assert.ok(html.includes('Carlos Rhodes') && html.includes('10 years') && html.includes('8 years'), 'Owner profile was not included');
-assert.match(html, /noindex,nofollow/,'Should not index client-preview version');
-assert.ok(html.includes('turning4successpropertymanagement.com'), 'Expected client-supplied domain in preview');
+assert.match(html, /rel="canonical" href="https:\/\/www\.turning4successpropertymanagement\.com\//);
+assert.match(html, /<form hidden id="quote-form"/);
+assert.match(html, /Online quote requests are temporarily unavailable/);
+assert.doesNotMatch(html, /staging preview|gallery placeholder|Business phone to be added|replace with approved/i);
+assert.doesNotMatch(html, /mailto:turning4success@outlook\.com/i);
+assert.ok(html.includes('turning4successpropertymanagement.com'), 'Expected canonical client-supplied domain');
 assert.ok(css.length>10000,'Unexpected stylesheet size');
 assert.match(html, /Send Quote Request/);
 assert.match(js, /fetch\(form.action/);
-console.log('PASS: complete site files, navigation targets, services, quote form submission, staging index protection.');
+console.log('PASS: complete site files, navigation targets, services, quote form submission, closed-by-default quote state and canonical URL.');
