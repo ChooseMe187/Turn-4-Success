@@ -106,6 +106,12 @@ export async function onRequestPost({ request, env }) {
       }),
     });
     if (delivery.ok) return reply(200, 'Your quote request was sent.');
+    const failure = await delivery.json().catch(() => ({}));
+    // Log only provider status and error category, never credentials or customer data.
+    console.error('Quote email rejected', delivery.status, /^[a-z_]+$/.test(failure.name || '') ? failure.name : 'unknown');
+    return Response.json({ message: 'We could not send your request. Please retry or email us directly.' }, {
+      status: 502, headers: { 'Cache-Control': 'no-store', 'X-Quote-Delivery-Status': String(delivery.status) },
+    });
   } catch {
     // The form preserves the request for a retry when delivery is unavailable.
   }
