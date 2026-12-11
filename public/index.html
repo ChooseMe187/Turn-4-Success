@@ -113,6 +113,29 @@
 <button class="service-link" data-service="Painting" type="button">Ask about this service <svg class="svg-icon"><use href="#i-arrow"></use></svg></button>
 </article>
 </div>
+<div class="section-heading" data-reveal="" style="margin-top:48px">
+<p class="section-kicker"><span class="kicker-line"></span> SERVICE PRICING</p>
+<h3>Plan your property project.</h3>
+<p>Final pricing is confirmed in your quote based on the work needed.</p>
+</div>
+<div class="service-grid">
+<article class="service-card" data-reveal="">
+<div><h3>Cleaning Services</h3><p><strong>$300–$500</strong></p></div>
+<button class="service-link" data-service="Cleaning services" type="button">Request a Quote <svg class="svg-icon"><use href="#i-arrow"></use></svg></button>
+</article>
+<article class="service-card" data-reveal="">
+<div><h3>Trash Out</h3><p><strong>$300 per load</strong></p></div>
+<button class="service-link" data-service="Trash out" type="button">Request a Quote <svg class="svg-icon"><use href="#i-arrow"></use></svg></button>
+</article>
+<article class="service-card" data-reveal="">
+<div><h3>Pool Cleaning</h3><p><strong>$400–$600</strong></p></div>
+<button class="service-link" data-service="Pool cleaning" type="button">Request a Quote <svg class="svg-icon"><use href="#i-arrow"></use></svg></button>
+</article>
+<article class="service-card" data-reveal="">
+<div><h3>Appliance Repair</h3><p><strong>$175–$600</strong></p></div>
+<button class="service-link" data-service="Appliance repair" type="button">Request a Quote <svg class="svg-icon"><use href="#i-arrow"></use></svg></button>
+</article>
+</div>
 </div>
 </section><section aria-labelledby="managers-title" class="managers-section section-padding" id="managers">
 <div class="container managers-grid">
@@ -209,7 +232,7 @@
 <form hidden id="quote-form" action="/api/quote" method="post" enctype="multipart/form-data">
 <div hidden aria-hidden="true"><label>Leave this blank<input name="website" tabindex="-1" autocomplete="off"/></label></div>
 <div class="form-row"><div class="field"><label for="fullName">Your name <span>*</span></label><input autocomplete="name" id="fullName" maxlength="120" name="name" placeholder="Full name" required="" type="text"/></div><div class="field"><label for="email">Email address <span>*</span></label><input autocomplete="email" id="email" maxlength="254" name="email" placeholder="you@example.com" required="" type="email"/></div></div><div class="form-row"><div class="field"><label for="propertyType">Property type <span>*</span></label><select id="propertyType" name="propertyType" required=""><option disabled="" selected="" value="">Select property type</option><option>Apartment / multifamily</option><option>Single-family rental</option><option>Condominium / townhome</option><option>Commercial property</option><option>Other property</option></select></div><div class="field"><label for="unitCount">Number of units</label><input id="unitCount" max="10000" min="1" name="unitCount" placeholder="e.g. 1" type="number"/></div></div><div class="form-row"><div class="field"><label for="location">Property city or ZIP <span>*</span></label><input id="location" maxlength="120" name="location" placeholder="City or ZIP code" required="" type="text"/></div><div class="field"><label for="timeline">Target timeframe <span>*</span></label><select id="timeline" name="timeline" required=""><option disabled="" selected="" value="">Select a timeframe</option><option>As soon as possible</option><option>Within 1–2 weeks</option><option>Within a month</option><option>Flexible / planning ahead</option></select></div></div>
-<div class="form-row"><div class="field"><label for="phone">Phone (optional)</label><input autocomplete="tel" id="phone" maxlength="30" name="phone" placeholder="(000) 000-0000" type="tel"/></div><div class="field"><label for="service">Service needed <span>*</span></label><select id="service" name="service" required=""><option disabled="" selected="" value="">Select a service</option><option>Property management support</option><option>Drywall repair</option><option>Pool cleaning</option><option>Painting</option><option>Vacant unit make-ready</option><option>Other maintenance</option><option>Property assessment / walkthrough</option></select></div></div>
+<div class="form-row"><div class="field"><label for="phone">Phone (optional)</label><input autocomplete="tel" id="phone" maxlength="30" name="phone" placeholder="(000) 000-0000" type="tel"/></div><div class="field"><label for="service">Service needed <span>*</span></label><select id="service" name="service" required=""><option disabled="" selected="" value="">Select a service</option><option>Property management support</option><option>Drywall repair</option><option>Pool cleaning</option><option>Cleaning services</option><option>Trash out</option><option>Appliance repair</option><option>Painting</option><option>Vacant unit make-ready</option><option>Other maintenance</option><option>Property assessment / walkthrough</option></select></div></div>
 <div class="field"><label for="project">Tell us about the property or project <span>*</span></label><textarea id="project" maxlength="3000" name="project" placeholder="What needs attention? Share the type of property, the work you have in mind, and your ideal timeline." required="" rows="5"></textarea></div><div class="field"><label for="projectPhotos">Project photos (optional)</label><label class="upload-drop" for="projectPhotos"><span class="upload-icon">↥</span><span><strong>Choose photos to describe the work</strong><small>Up to 5 JPEG, PNG or WebP images, 3 MB each</small></span></label><input accept="image/jpeg,image/png,image/webp" hidden="" id="projectPhotos" multiple="" name="projectPhotos" type="file"/><div aria-live="polite" class="photo-summary" id="photo-summary">No photos selected</div><small class="photo-warning">Please include photos of the work area only.</small></div>
 <p class="form-help">Fields marked <span>*</span> are required.</p>
 <button class="btn btn-primary submit-btn" type="submit">Send Quote Request ↗</button>
