@@ -34,7 +34,11 @@ function canDeliver(request, env) {
     env.QUOTE_DELIVERY_CONFIRMED === 'true' &&
     Boolean(env.RESEND_API_KEY && env.QUOTE_FROM && env.QUOTE_TO);
 }
-export function onRequestGet({ request, env }) {
+const day = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).format(new Date());
+export function onRequestGet({ request, env, waitUntil }) {
+  if (env.T4_DB && canDeliver(request,env) && request.headers.get('Sec-Fetch-Site')==='same-origin' && request.headers.get('Sec-Fetch-Dest')==='empty') {
+    waitUntil(env.T4_DB.prepare('INSERT INTO site_views(day,views) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET views=views+1').bind(day()).run().catch(()=>console.error('View count unavailable')));
+  }
   return Response.json({ available: canDeliver(request, env) }, { headers: { 'Cache-Control': 'no-store' } });
 }
 export async function onRequestPost({ request, env }) {
@@ -112,7 +116,22 @@ export async function onRequestPost({ request, env }) {
         subject: 'New Turning 4 Success quote request', text: lines.join('\n\n'), attachments,
       }),
     });
-    if (delivery.ok) return reply(200, 'Your quote request was sent.');
+    if (delivery.ok) {
+      // Only accepted requests enter the private pipeline. Keep project files in email.
+      if (env.T4_DB) {
+        try {
+          const get = k => String(data.get(k)||'').trim();
+          const lead = {id:'web-'+submission,source:'Website',created:day(),stage:'New',invoice:'Not invoiced',
+            customer:get('name'),email,phone:get('phone'),service:get('service'),property:get('location'),
+            notes:[get('propertyType'),get('unitCount') && get('unitCount')+' units',get('timeline'),'See quote email for project details.'].filter(Boolean).join(' · ')};
+          const update = await env.T4_DB.prepare(
+            "UPDATE dashboard_state SET data=json_insert(data,'$.quotes[#]',json(?)),revision=revision+1 WHERE id=1 AND length(CAST(data AS BLOB))<460000 AND NOT EXISTS (SELECT 1 FROM json_each(dashboard_state.data,'$.quotes') WHERE json_extract(value,'$.id')=?)"
+          ).bind(JSON.stringify(lead),lead.id).run();
+          if(!update.meta.changes)console.warn('Lead already recorded or workspace full');
+        } catch { console.error('Dashboard unavailable; quote delivered by email'); }
+      }
+      return reply(200, 'Your quote request was sent.');
+    }
     const failure = await delivery.json().catch(() => ({}));
     // Log only provider status and error category, never credentials or customer data.
     console.error('Quote email rejected', delivery.status, /^[a-z_]+$/.test(failure.name || '') ? failure.name : 'unknown');
